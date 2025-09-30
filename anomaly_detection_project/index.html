@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Anomaly Detection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Détection d'anomalies</h1>
+    <form id="uploadForm">
+        Mode: 
+        <select name="mode">
+            <option value="rgb">RGB</option>
+            <option value="grayscale">Grayscale</option>
+            <option value="rgbd">RGBD</option>
+        </select><br><br>
+        Type: 
+        <select name="inference_type">
+            <option value="2d">2D</option>
+            <option value="3d">3D</option>
+            <option value="rgbd">RGBD</option>
+        </select><br><br>
+        Image RGB: <input type="file" name="rgb" required><br><br>
+        Image depth: <input type="file" name="depth"><br><br>
+        <button type="submit">Envoyer</button>
+    </form>
+
+    <h2>Résultats</h2>
+    <img id="original" src="" alt="Original" width="224">
+    <img id="heatmap" src="" alt="Heatmap" width="224">
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+
+            const response = await fetch('http://127.0.0.1:8000/predict/', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            
+            if(data.status === 'ok'){
+                document.getElementById('original').src = "data:image/png;base64," + data.result.original;
+                document.getElementById('heatmap').src = "data:image/png;base64," + data.result.heatmap;
+            } else {
+                alert(data.error);
+            }
+        });
+    </script>
+</body>
+</html>
